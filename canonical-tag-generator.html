@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bulk Canonical Tag Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #f5f7ff;
+    --border: #dde3f5;
+    --border2: #c5cee8;
+    --accent: #4f6ef7;
+    --accent-glow: rgba(79,110,247,0.12);
+    --accent-dim: #3a57d4;
+    --text: #1a1f3c;
+    --muted: #5a6380;
+    --dim: #9aa3bf;
+    --green: #16a34a;
+    --green-bg: rgba(22,163,74,0.08);
+    --red: #dc2626;
+    --red-bg: rgba(220,38,38,0.08);
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,110,247,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--text);
+  }
+
+  h1 strong {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .sub {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 540px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 12px rgba(79,110,247,0.06);
+  }
+
+  .card:hover { border-color: var(--border2); box-shadow: 0 4px 20px rgba(79,110,247,0.1); }
+
+  .card-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 1rem;
+    resize: vertical;
+    min-height: 160px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  textarea::placeholder { color: var(--dim); }
+  textarea:focus {
+    border-color: var(--accent-dim);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .toggle-group {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .toggle-group button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .toggle-group button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .toggle-group button:hover:not(.active) {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #9388f9; border-color: #9388f9; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border2);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+  .btn-ghost:active { transform: scale(0.98); }
+
+  .stats-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .stat-num {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  .stat-label { color: var(--muted); }
+
+  .stat.success .stat-num { color: var(--green); }
+  .stat.error .stat-num { color: var(--red); }
+
+  .output-area {
+    position: relative;
+  }
+
+  .output-code {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #2d4a8a;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    padding: 1rem;
+    resize: vertical;
+    min-height: 200px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .output-code:focus { border-color: var(--border2); }
+
+  .copy-flash {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--green-bg);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 4px 10px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+
+  .copy-flash.show { opacity: 1; }
+
+  .url-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 0.5rem;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .url-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    transition: border-color 0.15s;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .url-row.valid { border-left: 3px solid var(--green); }
+  .url-row.invalid { border-left: 3px solid var(--red); }
+
+  .url-status {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-top: 1px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .url-row.valid .url-status { background: var(--green-bg); color: var(--green); }
+  .url-row.invalid .url-status { background: var(--red-bg); color: var(--red); }
+
+  .url-content { flex: 1; min-width: 0; }
+  .url-original { color: var(--muted); word-break: break-all; }
+  .url-tag {
+    font-family: var(--mono);
+    color: #1d4ed8;
+    word-break: break-all;
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+
+  .url-error { color: var(--red); font-size: 11px; margin-top: 2px; }
+
+  .syntax { color: var(--dim); }
+  .attr { color: #166534; }
+  .val { color: #b91c1c; }
+  .tag-name { color: #1d4ed8; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--dim);
+  }
+
+  .empty-state svg {
+    width: 40px; height: 40px;
+    margin: 0 auto 1rem;
+    opacity: 0.4;
+    display: block;
+  }
+
+  .empty-state p { font-size: 14px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 1.5rem 1rem 3rem; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="wrap">
+  <header>
+    <div class="badge">SEO Tool</div>
+    <h1>Bulk <strong>Canonical Tag</strong><br>Generator</h1>
+    <p class="sub">Paste one URL per line. Generate canonical link tags instantly for any number of pages.</p>
+  </header>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="card-label">01 — Input URLs</div>
+    <textarea id="urlInput" placeholder="https://example.com/page-one&#10;https://example.com/page-two&#10;https://example.com/blog/my-post&#10;https://example.com/?utm_source=twitter"></textarea>
+
+    <div class="options-row">
+      <div>
+        <div class="section-title" style="margin-bottom:6px;">Lowercase URLs</div>
+        <div class="toggle-group">
+          <button id="lowerYes" class="active" onclick="setLower(true)">Yes</button>
+          <button id="lowerNo" onclick="setLower(false)">No</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-bottom:6px;">Strip query params</div>
+        <div class="toggle-group">
+          <button id="stripYes" onclick="setStrip(true)">Yes</button>
+          <button id="stripNo" class="active" onclick="setStrip(false)">No</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-bottom:6px;">Trailing slash</div>
+        <div class="toggle-group">
+          <button id="slashAdd" onclick="setSlash('add')">Add</button>
+          <button id="slashRemove" onclick="setSlash('remove')">Remove</button>
+          <button id="slashKeep" class="active" onclick="setSlash('keep')">Keep</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Options are applied to each URL before generating the canonical tag.</p>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generate()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Generate Tags
+      </button>
+      <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+      <button class="btn btn-ghost" onclick="loadSample()">Load sample URLs</button>
+    </div>
+  </div>
+
+  <!-- Results Preview -->
+  <div class="card" id="previewCard" style="display:none;">
+    <div class="card-label">02 — Preview</div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="url-list" id="urlList"></div>
+  </div>
+
+  <!-- Bulk Output -->
+  <div class="card" id="outputCard" style="display:none;">
+    <div class="card-label">03 — Copy Output</div>
+
+    <div class="btn-row" style="margin-top:0; margin-bottom:1rem;">
+      <button class="btn btn-ghost" onclick="copyOutput()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy all tags
+      </button>
+      <button class="btn btn-ghost" onclick="downloadOutput()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download .txt
+      </button>
+    </div>
+
+    <div class="output-area">
+      <textarea class="output-code" id="outputCode" readonly></textarea>
+      <div class="copy-flash" id="copyFlash">Copied!</div>
+    </div>
+  </div>
+
+  <!-- Empty / Initial State -->
+  <div id="emptyState" class="card">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+      </svg>
+      <p>Paste your URLs above and click <strong>Generate Tags</strong></p>
+    </div>
+  </div>
+</div>
+
+<script>
+let lowercase = true;
+let stripQuery = false;
+let trailingSlash = 'keep';
+
+function setLower(v) {
+  lowercase = v;
+  document.getElementById('lowerYes').classList.toggle('active', v);
+  document.getElementById('lowerNo').classList.toggle('active', !v);
+}
+
+function setStrip(v) {
+  stripQuery = v;
+  document.getElementById('stripYes').classList.toggle('active', v);
+  document.getElementById('stripNo').classList.toggle('active', !v);
+}
+
+function setSlash(v) {
+  trailingSlash = v;
+  ['add','remove','keep'].forEach(x => {
+    document.getElementById('slash' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('active', x === v);
+  });
+}
+
+function processUrl(raw) {
+  raw = raw.trim();
+  if (!raw) return null;
+
+  try {
+    const u = new URL(raw);
+    if (stripQuery) { u.search = ''; u.hash = ''; }
+    let href = u.href;
+    if (lowercase) href = href.toLowerCase();
+
+    const urlObj = new URL(href);
+    let path = urlObj.pathname;
+    const hasSlash = path.endsWith('/');
+    const isRoot = path === '/';
+
+    if (trailingSlash === 'add' && !hasSlash) path += '/';
+    else if (trailingSlash === 'remove' && hasSlash && !isRoot) path = path.slice(0, -1);
+
+    urlObj.pathname = path;
+    const final = urlObj.href;
+    return { original: raw, canonical: final, valid: true };
+  } catch (e) {
+    return { original: raw, canonical: null, valid: false, error: 'Invalid URL — missing protocol (https://)?' };
+  }
+}
+
+function makeTag(url) {
+  return `<link rel="canonical" href="${url}" />`;
+}
+
+function makeSyntaxTag(url) {
+  return `<span class="syntax">&lt;</span><span class="tag-name">link</span> <span class="attr">rel</span>=<span class="val">"canonical"</span> <span class="attr">href</span>=<span class="val">"${escHtml(url)}"</span> <span class="syntax">/&gt;</span>`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function generate() {
+  const raw = document.getElementById('urlInput').value;
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('previewCard').style.display = '';
+  document.getElementById('outputCard').style.display = '';
+
+  const results = lines.map(processUrl).filter(Boolean);
+  const valid = results.filter(r => r.valid);
+  const invalid = results.filter(r => !r.valid);
+
+  // Stats
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat"><span class="stat-num">${results.length}</span><span class="stat-label">URLs processed</span></div>
+    <div class="stat success"><span class="stat-num">${valid.length}</span><span class="stat-label">valid</span></div>
+    ${invalid.length ? `<div class="stat error"><span class="stat-num">${invalid.length}</span><span class="stat-label">invalid</span></div>` : ''}
+  `;
+
+  // Preview list
+  const list = document.getElementById('urlList');
+  if (results.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No URLs found.</p></div>';
+  } else {
+    list.innerHTML = results.map(r => {
+      if (r.valid) return `
+        <div class="url-row valid">
+          <div class="url-status">✓</div>
+          <div class="url-content">
+            <div class="url-original">${escHtml(r.original)}</div>
+            <div class="url-tag">${makeSyntaxTag(r.canonical)}</div>
+          </div>
+        </div>`;
+      return `
+        <div class="url-row invalid">
+          <div class="url-status">✕</div>
+          <div class="url-content">
+            <div class="url-original">${escHtml(r.original)}</div>
+            <div class="url-error">${r.error}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Output
+  const allTags = valid.map(r => makeTag(r.canonical)).join('\n');
+  document.getElementById('outputCode').value = allTags || '<!-- No valid URLs to generate tags for -->';
+}
+
+function copyOutput() {
+  const ta = document.getElementById('outputCode');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).catch(() => document.execCommand('copy'));
+  const flash = document.getElementById('copyFlash');
+  flash.classList.add('show');
+  setTimeout(() => flash.classList.remove('show'), 1800);
+}
+
+function downloadOutput() {
+  const content = document.getElementById('outputCode').value;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'canonical-tags.txt';
+  a.click();
+}
+
+function clearAll() {
+  document.getElementById('urlInput').value = '';
+  document.getElementById('previewCard').style.display = 'none';
+  document.getElementById('outputCard').style.display = 'none';
+  document.getElementById('emptyState').style.display = '';
+}
+
+function loadSample() {
+  document.getElementById('urlInput').value = [
+    'https://www.example.com/',
+    'https://example.com/Blog/My-First-Post',
+    'https://example.com/products/shoes?color=red&utm_source=google',
+    'https://example.com/about-us/',
+    'https://example.com/contact',
+    'not-a-valid-url',
+    'https://shop.example.com/collections/summer-2024',
+    'https://example.com/faq?ref=footer'
+  ].join('\n');
+}
+
+document.getElementById('urlInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && e.ctrlKey) generate();
+});
+</script>
+
+</body>
+</html>
