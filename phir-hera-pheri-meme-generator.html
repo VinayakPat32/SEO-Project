@@ -4,151 +4,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hera Pheri Comedy Chat</title>
+<title>Phir Hera Pheri Meme Chatbot 😂</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  background:#171717;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  padding:20px;
+ margin:0;
+ padding:20px;
+ background:#171717;
+ color:#fff;
+ font-family:Arial,sans-serif;
 }
 
 .container{
-  max-width:680px;
-  margin:20px auto;
+ max-width:680px;
+ margin:20px auto;
 }
 
 header{text-align:center;margin-bottom:25px}
 
-header h1{
-  color:#ffcc00;
-  font-size:32px;
-  margin-bottom:8px;
-}
+h1{color:#ffcc00;font-size:30px}
 
 header p{color:#aaa}
 
 .chatbox{
-  background:#252525;
-  border:1px solid #444;
-  border-radius:16px;
-  padding:18px;
-  min-height:380px;
-  max-height:550px;
-  overflow-y:auto;
+ background:#252525;
+ border:1px solid #444;
+ border-radius:16px;
+ padding:18px;
+ min-height:350px;
+ max-height:550px;
+ overflow-y:auto;
 }
 
 .message{
-  padding:14px;
-  border-radius:12px;
-  margin:14px 0;
-  line-height:1.5;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+ padding:14px;
+ border-radius:12px;
+ margin:14px 0;
+ line-height:1.5;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
 
 .bot{
-  background:#393939;
-  margin-right:30px;
+ background:#393939;
+ margin-right:30px;
 }
 
 .user{
-  background:#174d37;
-  margin-left:30px;
+ background:#174d37;
+ margin-left:30px;
 }
 
 .meme{
-  background:#fff0c9;
-  color:#222;
-  margin:15px 5px;
-  padding:20px;
-  text-align:center;
-  border:3px solid #d6a12c;
+ background:#fff0c9;
+ color:#222;
+ margin:15px 5px;
+ padding:20px;
+ text-align:center;
+ border:3px solid #d6a12c;
 }
 
-.meme .avatar{
-  font-size:55px;
-  margin-bottom:8px;
+.avatar{font-size:50px}
+
+.name{
+ color:#9a5500;
+ font-size:13px;
+ font-weight:bold;
 }
 
-.meme .name{
-  color:#9a5500;
-  font-size:13px;
-  font-weight:bold;
-  letter-spacing:1px;
+.punchline{
+ font-size:21px;
+ font-weight:900;
+ margin:15px 0;
+ line-height:1.4;
 }
 
-.meme .punchline{
-  font-size:22px;
-  font-weight:900;
-  line-height:1.4;
-  margin:15px 0;
-}
-
-.meme .caption{
-  font-size:11px;
-  color:#777;
-}
+.caption{font-size:11px;color:#777}
 
 .input-area{
-  display:flex;
-  gap:8px;
-  margin-top:15px;
+ display:flex;
+ gap:8px;
+ margin-top:15px;
 }
 
 input{
-  flex:1;
-  min-width:0;
-  padding:15px;
-  border:0;
-  border-radius:9px;
-  font-size:16px;
-  outline:none;
+ flex:1;
+ min-width:0;
+ padding:15px;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
 }
 
 button{
-  border:0;
-  border-radius:9px;
-  padding:13px 17px;
-  font-weight:bold;
-  cursor:pointer;
+ border:0;
+ border-radius:9px;
+ padding:13px 17px;
+ font-weight:bold;
+ cursor:pointer;
 }
 
-button:disabled{opacity:.5;cursor:not-allowed}
-
-.send{
-  background:#ffcc00;
-  color:#111;
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
 }
+
+.send{background:#ffcc00;color:#111}
 
 .secondary{
-  background:#444;
-  color:#fff;
+ background:#444;
+ color:white;
+ flex:1;
 }
 
 .controls{
-  display:flex;
-  gap:8px;
-  margin-top:12px;
+ display:flex;
+ gap:8px;
+ margin-top:12px;
 }
 
-.controls button{flex:1}
-
 .status{
-  color:#999;
-  font-size:12px;
-  text-align:center;
-  margin-top:15px;
+ color:#999;
+ font-size:12px;
+ text-align:center;
+ margin-top:15px;
 }
 
 @media(max-width:480px){
-  header h1{font-size:25px}
-  .meme .punchline{font-size:19px}
-  button{padding:12px 10px}
+ h1{font-size:24px}
+ .punchline{font-size:18px}
 }
 </style>
 </head>
@@ -159,7 +145,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <header>
 <h1>😂 PHIR HERA PHERI</h1>
-<p>Bollywood-style comedy. Indian life situations. Unlimited bakchodi!</p>
+<p>Real life situations. Savage Bollywood-style comedy!</p>
 </header>
 
 <div class="chatbox" id="chatbox"></div>
@@ -168,99 +154,66 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <input id="answer"
 placeholder="Bol re baba, kya jawab hai tera?"
 autocomplete="off">
-<button class="send" id="send" onclick="submitAnswer()">SEND ➤</button>
+
+<button class="send" id="send">SEND ➤</button>
 </div>
 
 <div class="controls">
-<button class="secondary" onclick="copyChat()">📋 Copy Chat</button>
-<button class="secondary" onclick="restart()">🔄 Restart</button>
+<button class="secondary" id="copy">📋 Copy Chat</button>
+<button class="secondary" id="restart">🔄 Restart</button>
 </div>
 
-<div class="status" id="status">Comedy level: Unlimited 😂</div>
+<div class="status" id="status">
+Comedy level: Unlimited 😂
+</div>
 
 </div>
 
 <script>
 
-// REAL-LIFE SITUATIONS
+// REAL-LIFE QUESTIONS
 
 const situations = [
-{
-category:"MONEY",
-question:"Your friend has borrowed ₹5,000 from you. It has been six months. Now he is asking for another ₹2,000. What will you tell him?"
-},
-{
-category:"OFFICE",
-question:"It's 6:55 PM. You are packing your bag. Suddenly your boss says, 'One last urgent task.' What will you say?"
-},
-{
-category:"RELATIONSHIP",
-question:"Your girlfriend asks, 'Who is that girl commenting on your Instagram?' What is your reply?"
-},
-{
-category:"SHOPPING",
-question:"You have ₹500 in your bank account, but Amazon is showing a 70% discount on your favourite phone. What will you do?"
-},
-{
-category:"FRIENDS",
-question:"Your friend earns ₹25,000 but spends like Ambani. He is planning a Goa trip. What will you tell him?"
-},
-{
-category:"FAMILY",
-question:"Your relatives ask, 'When are you buying your second house?' You are still paying EMI for the first one. What will you say?"
-},
-{
-category:"GYM",
-question:"You paid ₹15,000 for a gym membership. You have visited only twice in three months. Explain yourself!"
-},
-{
-category:"COLLEGE",
-question:"Tomorrow is your final exam. You haven't opened your textbook. What is your master plan?"
-},
-{
-category:"MARRIAGE",
-question:"Your wife asks how much money you have secretly saved. What will you say?"
-},
-{
-category:"SALARY",
-question:"Your salary arrives on the 1st and disappears by the 5th. Where does it go?"
-},
-{
-category:"BUSINESS",
-question:"You started a business expecting millions. After one month, you have zero customers. What's your next move?"
-},
-{
-category:"SOCIAL MEDIA",
-question:"Your friend posts a Dubai vacation photo, but yesterday he borrowed ₹500 from you. What is your reaction?"
-},
-{
-category:"TRAFFIC",
-question:"Someone cuts your vehicle in traffic and then starts arguing with you. What will you tell him?"
-},
-{
-category:"TECHNOLOGY",
-question:"Your boss says AI can finish your entire day's work in five minutes. What is your response?"
-},
-{
-category:"SUNDAY",
-question:"You planned to wake up at 6 AM, exercise and study. It's already 12 noon. What happened?"
-},
-{
-category:"FOOD",
-question:"You ordered food for ₹800 and your mother says there is already food at home. What will you reply?"
-},
-{
-category:"LOVE",
-question:"Your crush says, 'You are a very good friend.' What happens next?"
-},
-{
-category:"EMI",
-question:"You have three EMIs, two credit cards and one salary. How are you managing life?"
-}
+
+{category:"money",question:"Your friend borrowed ₹5,000 six months ago. Now he is asking for another ₹2,000. What will you tell him?"},
+
+{category:"office",question:"It's 6:55 PM. You are leaving office. Suddenly your boss gives you one more urgent task. What will you say?"},
+
+{category:"relationship",question:"Your girlfriend asks who that girl is commenting on your Instagram. What's your reply?"},
+
+{category:"shopping",question:"You have ₹500 in your bank account, but Amazon is offering a 70% discount on your favourite phone. What will you do?"},
+
+{category:"friends",question:"Your friend earns ₹25,000 but spends like Ambani. Now he is planning a Goa trip. What will you tell him?"},
+
+{category:"family",question:"Your relatives ask when you are buying your second house, but you are still paying EMI for the first one. What will you say?"},
+
+{category:"gym",question:"You paid ₹15,000 for a gym membership but visited only twice in three months. Explain yourself!"},
+
+{category:"college",question:"Tomorrow is your final exam. You haven't opened your textbook. What's your master plan?"},
+
+{category:"marriage",question:"Your wife asks how much money you have secretly saved. What will you say?"},
+
+{category:"salary",question:"Your salary arrives on the 1st and disappears by the 5th. Where does it go?"},
+
+{category:"business",question:"You started a business expecting millions. After one month, you have zero customers. What's your next move?"},
+
+{category:"social",question:"Your friend posts a Dubai vacation photo, but yesterday he borrowed ₹500 from you. What's your reaction?"},
+
+{category:"traffic",question:"Someone cuts your vehicle in traffic and starts arguing with you. What will you tell him?"},
+
+{category:"technology",question:"Your boss says AI can finish your entire day's work in five minutes. What's your response?"},
+
+{category:"sunday",question:"You planned to wake up at 6 AM, exercise and study. It's already 12 noon. What happened?"},
+
+{category:"food",question:"You ordered food for ₹800 and your mother says there is already food at home. What will you reply?"},
+
+{category:"love",question:"Your crush says, 'You are a very good friend.' What happens next?"},
+
+{category:"emi",question:"You have three EMIs, two credit cards and one salary. How are you managing life?"}
+
 ];
 
-// CHARACTER REACTIONS
-// Original comedy dialogues, not movie quotations.
+// COMEDY REACTIONS
 
 const reactions = {
 
@@ -271,7 +224,7 @@ money:[
 ],
 
 office:[
-["BABURAO 😂","Ae yede! Office hai ki teri baap ki shaadi hai? Ghar bhi jaana hai re!"],
+["BABURAO 😂","Ae yede! Office hai ki tere baap ki shaadi hai? Ghar bhi jaana hai re!"],
 ["RAJU 😎","Boss, salary overtime ki doge toh kaam bhi overtime hoga na!"],
 ["SHYAM 🤦","Maine pehle hi bola tha, is company mein kuch toh gadbad hai!"]
 ],
@@ -374,26 +327,16 @@ emi:[
 
 };
 
-let order=[];
-let index=0;
+let questions=[];
+let current=0;
 let history=[];
 
-function shuffleQuestions(){
- order=[...situations].sort(()=>Math.random()-.5);
- index=0;
-}
+const chat=document.getElementById("chatbox");
+const input=document.getElementById("answer");
+const send=document.getElementById("send");
 
-function addMessage(type,content){
- const div=document.createElement("div");
- div.className="message "+type;
- div.innerHTML=content;
- const chat=document.getElementById("chatbox");
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
-}
-
-function safe(text){
- return text.replace(/[&<>"']/g,c=>({
+function escapeHTML(text){
+ return String(text).replace(/[&<>"']/g,c=>({
  "&":"&amp;",
  "<":"&lt;",
  ">":"&gt;",
@@ -402,51 +345,79 @@ function safe(text){
  })[c]);
 }
 
+function addMessage(type,html){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.innerHTML=html;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function shuffleQuestions(){
+ questions=[...situations];
+
+ for(let i=questions.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [questions[i],questions[j]]=[questions[j],questions[i]];
+ }
+
+ current=0;
+}
+
 function askQuestion(){
- if(index>=order.length){
-  addMessage("bot","🎉 BAS RE BABA! Aaj ki comedy khatam! Restart kar aur nayi situations try kar!");
-  document.getElementById("send").disabled=true;
+
+ if(current>=questions.length){
+  addMessage("bot",
+  "<b>🎉 BABURAO:</b><br>Bas re baba! Aaj ke liye itni comedy kaafi hai! Restart kar aur phir aa!");
+  send.disabled=true;
+  document.getElementById("status").innerText="All situations completed 😂";
   return;
  }
 
- let q=order[index];
+ const q=questions[current];
 
  addMessage("bot",
- "<b>😂 REAL LIFE SITUATION "+(index+1)+"</b><br>"+
- "<small>"+q.category+"</small><br><br>"+
- safe(q.question));
+ "<b>😂 SITUATION "+(current+1)+"</b><br>"+
+ "<small>"+escapeHTML(q.category.toUpperCase())+"</small><br><br>"+
+ escapeHTML(q.question));
 
  document.getElementById("status").innerText=
- "Situation "+(index+1)+" of "+order.length;
+ "Question "+(current+1)+" of "+questions.length;
 }
 
-function getCategory(question){
- return question.category.toLowerCase();
+function getReaction(category){
+
+ const fallback=[
+ ["BABURAO 😂","Arey baba! Yeh kya naya lafda hai re!"],
+ ["RAJU 😎","Apun ke saath hi aisa kyun hota hai boss!"],
+ ["SHYAM 🤦","Mujhe pehle se pata tha kuch toh gadbad hai!"]
+ ];
+
+ const choices=reactions[category] || fallback;
+
+ return choices[Math.floor(Math.random()*choices.length)];
 }
 
 function submitAnswer(){
 
- const input=document.getElementById("answer");
  const answer=input.value.trim();
 
- if(!answer)return;
+ if(!answer || send.disabled)return;
 
- const send=document.getElementById("send");
+ const q=questions[current];
+
  send.disabled=true;
 
- const question=order[index];
- const category=getCategory(question);
+ addMessage("user",
+ "<b>YOU:</b><br>"+escapeHTML(answer));
 
- addMessage("user","<b>YOU:</b><br>"+safe(answer));
-
- const choices=reactions[category];
- const reaction=choices[Math.floor(Math.random()*choices.length)];
+ const reaction=getReaction(q.category);
 
  const character=reaction[0];
  const punchline=reaction[1];
 
  history.push({
- question:question.question,
+ question:q.question,
  answer:answer,
  character:character,
  punchline:punchline
@@ -456,61 +427,81 @@ function submitAnswer(){
 
  addMessage("meme",
  '<div class="avatar">😂</div>'+
- '<div class="name">'+character+'</div>'+
- '<div class="punchline">'+safe(punchline)+'</div>'+
- '<div class="caption">ORIGINAL TAPORI-STYLE MEME REACTION</div>'
+ '<div class="name">'+escapeHTML(character)+'</div>'+
+ '<div class="punchline">'+escapeHTML(punchline)+'</div>'+
+ '<div class="caption">ORIGINAL TAPORI-STYLE COMEDY</div>'
  );
 
  input.value="";
- index++;
+ current++;
 
  setTimeout(()=>{
   askQuestion();
-  send.disabled=index>=order.length;
-  input.focus();
- },900);
+  send.disabled=current>=questions.length;
+  if(!send.disabled)input.focus();
+ },700);
 
- },450);
+ },350);
 }
 
 function copyChat(){
 
- if(!history.length){
+ if(history.length===0){
   alert("Pehle kuch comedy toh hone de baba!");
   return;
  }
 
- let text=history.map((item,i)=>
+ const text=history.map((item,i)=>
  "QUESTION "+(i+1)+": "+item.question+
  "\nYOU: "+item.answer+
  "\n"+item.character+": "+item.punchline
  ).join("\n\n");
 
- navigator.clipboard.writeText(text)
- .then(()=>alert("Chat copied! 😂"))
- .catch(()=>alert("Copy failed."));
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(text)
+  .then(()=>alert("Chat copied! 😂"))
+  .catch(()=>fallbackCopy(text));
+ }else{
+  fallbackCopy(text);
+ }
+}
 
+function fallbackCopy(text){
+ const area=document.createElement("textarea");
+ area.value=text;
+ document.body.appendChild(area);
+ area.select();
+ document.execCommand("copy");
+ area.remove();
+ alert("Chat copied! 😂");
 }
 
 function restart(){
- document.getElementById("chatbox").innerHTML="";
- document.getElementById("answer").value="";
- document.getElementById("send").disabled=false;
+ chat.innerHTML="";
+ input.value="";
  history=[];
  shuffleQuestions();
+ send.disabled=false;
  askQuestion();
+ input.focus();
 }
 
-document.getElementById("answer")
-.addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!document.getElementById("send").disabled){
+send.addEventListener("click",submitAnswer);
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter"){
   submitAnswer();
  }
 });
 
+document.getElementById("copy").addEventListener("click",copyChat);
+document.getElementById("restart").addEventListener("click",restart);
+
+// START CHAT
 shuffleQuestions();
 askQuestion();
 
 </script>
+
 </body>
 </html>
